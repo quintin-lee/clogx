@@ -16,6 +16,9 @@ All notable changes to this project will be documented in this file.
 - refactor(formatter): ♻️ split `core/formatter.c` into 4 themed TUs (formatter/formatter_fmt/formatter_json/formatter_otel + `formatter_internal.h`); zero behavior change, no ABI change.
 - refactor(socket): ♻️ split `core/socket_async.c` into 3 themed TUs (ring/transport/writer + `socket_async_internal.h`); zero behavior change, no ABI change.
 
+### Docs
+- docs: 📝 sync stale facts after TU splits — socket writer file trio in PLATFORM_SUPPORT, internal headers in CONTRIBUTING, journald landed + 0.4.0 shipped + ~9k LOC in ROADMAP, journald in README layout; no code change.
+
 ## [0.4.0] - 2026-10-07
 
 ### Fixed
