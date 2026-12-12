@@ -140,8 +140,11 @@ static const config_key_t g_config_keys[] = {
     {"tls_skip_verify", HANDLER_SOCKET_TLS_SKIP_VERIFY},
 };
 
-static char g_config_format[512]     = "";
-static char g_config_time_format[64] = "";
+/* No global format/time_format buffers — cfg->format/cfg->time_format point
+ * directly into logger-owned storage (logger->format_str / logger->time_format_str),
+ * which is set up in log_config_load_into before parse_config_file is called.
+ * This avoids cross-instance data races when multiple loggers are created
+ * concurrently from different YAML files. */
 
 /**
  * @brief Parse a YAML config file using libyaml's event-based API.
@@ -324,8 +327,10 @@ static int parse_config_file(const char *filepath, log_config_t *cfg)
                         cfg->color = (strcmp(val, "true") == 0);
                         break;
                     case HANDLER_FORMAT:
-                        snprintf(g_config_format, sizeof(g_config_format), "%s", val);
-                        cfg->format = g_config_format;
+                        /* cfg->format points to logger-owned storage (logger->format_str,
+                         * CLOG_MAX_FORMAT_SIZE bytes) set up by log_config_load_into
+                         * before parse_config_file is called. No global buffer involved. */
+                        snprintf((char *)cfg->format, CLOG_MAX_FORMAT_SIZE, "%s", val);
                         if (strcmp(val, "json") == 0 || strcmp(val, "JSON") == 0) {
                             cfg->format_type = LOG_FORMAT_JSON;
                         } else {
@@ -333,8 +338,9 @@ static int parse_config_file(const char *filepath, log_config_t *cfg)
                         }
                         break;
                     case HANDLER_TIME_FORMAT:
-                        snprintf(g_config_time_format, sizeof(g_config_time_format), "%s", val);
-                        cfg->time_format = g_config_time_format;
+                        /* cfg->time_format points to logger-owned storage (logger->time_format_str,
+                         * 64 bytes) set up by log_config_load_into. */
+                        snprintf((char *)cfg->time_format, 64, "%s", val);
                         break;
                     case HANDLER_CONSOLE_ENABLE:
                         cfg->console_enable = (strcmp(val, "true") == 0);
@@ -688,16 +694,18 @@ int log_config_load_into(logger_t *logger, const char *yaml_path)
     logger->config.format      = logger->format_str;
     logger->config.time_format = logger->time_format_str;
 
-    if (yaml_path && yaml_path != logger->config_path && strlen(yaml_path) > 0) {
+    if (yaml_path && strlen(yaml_path) > 0 &&
+        (logger->config_path[0] == '\0' ||
+         strcmp(yaml_path, logger->config_path) != 0)) {
         snprintf(logger->config_path, sizeof(logger->config_path), "%s", yaml_path);
     } else if (!yaml_path || yaml_path[0] == '\0') {
         logger->config_path[0] = '\0';
     }
 
     if (logger->config_path[0] != '\0' && clog_access(logger->config_path, R_OK) == 0) {
-        /* parse_config_file writes to cfg->format / cfg->time_format — these will
-         * point into g_config_format from within YAML_HEAD .c. After parse we
-         * re-copy back into logger-owned storage below. */
+        /* parse_config_file writes to cfg->format / cfg->time_format — these point
+         * into logger-owned storage (logger->format_str / logger->time_format_str)
+         * set up above. No global buffer involved. */
         int ret = parse_config_file(logger->config_path, &logger->config);
         if (ret != 0) {
             return ret;

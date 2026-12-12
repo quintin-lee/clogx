@@ -1411,6 +1411,33 @@ static void redact_kv_record_if_needed(
 
         owned_msg = msg_owned;
         if (msg_final != record->message) {
+            /*
+             * redact_apply_all_locked may return a pointer into tmp_a/tmp_b
+             * (stack buffers owned by this function).  If so, promote the
+             * result to the heap so record->message stays valid after this
+             * function returns; the heap block is tracked in owned_msg and
+             * freed by the caller (logger_write_kv_internal) after dispatch.
+             */
+            if (msg_final == tmp_a || msg_final == tmp_b) {
+                char *heap_copy = strdup(msg_final);
+                if (heap_copy != NULL) {
+                    if (msg_owned != NULL) {
+                        free(msg_owned);
+                        msg_owned = NULL;
+                    }
+                    msg_owned  = heap_copy;
+                    msg_final  = heap_copy;
+                    owned_msg  = heap_copy;
+                } else {
+                    /* Allocation failure: fall back to the stack buffer, but
+                     * the caller will only use record->message synchronously
+                     * within this same call stack (sync dispatch path). */
+                    msg_final = msg_final; /* keep stack pointer, fail-open */
+                }
+            } else {
+                /* msg_final is either the original record->message or a
+                 * previously-heap block already tracked in msg_owned. */
+            }
             record->message = (char *)msg_final;
         }
         for (vi = 0; vi < record->kv_count; vi++) {

@@ -5,33 +5,37 @@
  * ## Algorithm: Token Bucket
  *
  * Each rate limiter instance maintains:
- * - `tokens`: current available tokens (float, updated lazily)
- * - `last_refill_ms`: timestamp of last token replenishment
- * - `capacity`: maximum tokens (burst size)
- * - `rate`: tokens per millisecond (sustained throughput)
+ * - `rl_tokens`: current available tokens (double, updated lazily)
+ * - `rl_last_update_ms`: timestamp of last token replenishment
+ * - `rl_max_tokens`: maximum tokens (burst size)
+ * - `rl_fill_rate`: tokens per millisecond (sustained throughput)
  *
- * On each call to `log_rate_limit_should_allow`:
- * 1. Compute elapsed time since `last_refill_ms`.
- * 2. Refill tokens: `tokens += elapsed * rate` (capped at `capacity`).
- * 3. If `tokens >= 1.0`, consume one token and allow the log call.
- * 4. Otherwise, suppress the log call and return false.
+ * On each call to `log_rate_limit_allow_for`:
+ * 1. Fast-path: if rate limiting is disabled, return true without locking.
+ * 2. Compute elapsed time since `rl_last_update_ms`.
+ * 3. Refill tokens: `rl_tokens += elapsed * rl_fill_rate` (capped at `rl_max_tokens`).
+ * 4. If `rl_tokens >= 1.0`, consume one token and allow the log call.
+ * 5. Otherwise, suppress the log call and return false.
  *
  * ## Configuration
  *
- * Rate limits are defined per module in `log_config_t.rate_limits[]`:
- * ```yaml
- * rate_limits:
- *   - module: "net.http"
- *     rate: 100      # 100 messages per second
- *     burst: 200     # allow bursts up to 200
- * ```
+ * Rate limits are configured via `log_config_t`:
+ * - `rate_limit_enable`: master switch
+ * - `rate_limit_max_per_sec`: sustained refill rate (events/second)
+ * - `rate_limit_burst`: bucket capacity (max burst)
  *
  * ## Thread Safety
  *
- * The rate limiter uses atomic operations for token counting. Multiple
- * threads may call `log_rate_limit_should_allow` concurrently; the
- * implementation uses CAS (compare-and-swap) to safely update the token
- * count without locks.
+ * When rate limiting is **disabled**, `log_rate_limit_allow_for` takes a
+ * lock-free fast-path and returns true without acquiring any mutex.
+ * When **enabled**, the token-bucket state is protected by
+ * `logger->rl_mutex` (a normal mutex, not lock-free CAS — the bucket
+ * requires a read-modify-write on `rl_tokens`, which cannot be done
+ * correctly with a single CAS because refill depends on elapsed time).
+ *
+ * `log_rate_limit_init_for` / `log_rate_limit_reset_for` are NOT safe to
+ * call concurrently with `log_rate_limit_allow_for`; initialise or reset
+ * while the logger is quiesced.
  */
 
 #include "clog_port.h"
