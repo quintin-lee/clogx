@@ -695,8 +695,7 @@ int log_config_load_into(logger_t *logger, const char *yaml_path)
     logger->config.time_format = logger->time_format_str;
 
     if (yaml_path && strlen(yaml_path) > 0 &&
-        (logger->config_path[0] == '\0' ||
-         strcmp(yaml_path, logger->config_path) != 0)) {
+        (logger->config_path[0] == '\0' || strcmp(yaml_path, logger->config_path) != 0)) {
         snprintf(logger->config_path, sizeof(logger->config_path), "%s", yaml_path);
     } else if (!yaml_path || yaml_path[0] == '\0') {
         logger->config_path[0] = '\0';

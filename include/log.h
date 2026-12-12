@@ -995,35 +995,41 @@ static inline const char *clogx_filename_only(const char *path)
  *       current level is higher than TRACE (due to log_should_emit check inside), so simple
  *       calls are safe even in hot paths.
  */
-#define LOG_INFO(...)                                                                                \
-    do {                                                                                             \
-        if (log_should_emit(LOG_LEVEL_INFO))                                                         \
-            log_writevprintf(LOG_LEVEL_INFO, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__);  \
+#define LOG_INFO(...)                                                                              \
+    do {                                                                                           \
+        if (log_should_emit(LOG_LEVEL_INFO))                                                       \
+            log_writevprintf(                                                                      \
+                LOG_LEVEL_INFO, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__);             \
     } while (0)
-#define LOG_DEBUG(...)                                                                               \
-    do {                                                                                             \
-        if (log_should_emit(LOG_LEVEL_DEBUG))                                                        \
-            log_writevprintf(LOG_LEVEL_DEBUG, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__); \
+#define LOG_DEBUG(...)                                                                             \
+    do {                                                                                           \
+        if (log_should_emit(LOG_LEVEL_DEBUG))                                                      \
+            log_writevprintf(                                                                      \
+                LOG_LEVEL_DEBUG, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__);            \
     } while (0)
-#define LOG_WARN(...)                                                                                \
-    do {                                                                                             \
-        if (log_should_emit(LOG_LEVEL_WARN))                                                         \
-            log_writevprintf(LOG_LEVEL_WARN, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__);  \
+#define LOG_WARN(...)                                                                              \
+    do {                                                                                           \
+        if (log_should_emit(LOG_LEVEL_WARN))                                                       \
+            log_writevprintf(                                                                      \
+                LOG_LEVEL_WARN, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__);             \
     } while (0)
-#define LOG_ERROR(...)                                                                               \
-    do {                                                                                             \
-        if (log_should_emit(LOG_LEVEL_ERROR))                                                        \
-            log_writevprintf(LOG_LEVEL_ERROR, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__); \
+#define LOG_ERROR(...)                                                                             \
+    do {                                                                                           \
+        if (log_should_emit(LOG_LEVEL_ERROR))                                                      \
+            log_writevprintf(                                                                      \
+                LOG_LEVEL_ERROR, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__);            \
     } while (0)
-#define LOG_FATAL(...)                                                                               \
-    do {                                                                                             \
-        if (log_should_emit(LOG_LEVEL_FATAL))                                                        \
-            log_writevprintf(LOG_LEVEL_FATAL, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__); \
+#define LOG_FATAL(...)                                                                             \
+    do {                                                                                           \
+        if (log_should_emit(LOG_LEVEL_FATAL))                                                      \
+            log_writevprintf(                                                                      \
+                LOG_LEVEL_FATAL, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__);            \
     } while (0)
-#define LOG_TRACE(...)                                                                               \
-    do {                                                                                             \
-        if (log_should_emit(LOG_LEVEL_TRACE))                                                        \
-            log_writevprintf(LOG_LEVEL_TRACE, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__); \
+#define LOG_TRACE(...)                                                                             \
+    do {                                                                                           \
+        if (log_should_emit(LOG_LEVEL_TRACE))                                                      \
+            log_writevprintf(                                                                      \
+                LOG_LEVEL_TRACE, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__);            \
     } while (0)
 
 #define LOG_INFO_KV(msg, ...)                                                                      \
@@ -1445,11 +1451,11 @@ CLOGX_API log_config_t *logger_config_get(const logger_t *logger);
  * @param[in] logger Target logger instance to log to.
  * @param[in] ... Format arguments as per LOG_TRACE.
  */
-#define LOGGER_TRACE(logger, ...)                                                                    \
-    do {                                                                                             \
-        if (logger_get_level((logger)) <= LOG_LEVEL_TRACE)                                           \
-            logger_writevprintf(                                                                     \
-                (logger), LOG_LEVEL_TRACE, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__);    \
+#define LOGGER_TRACE(logger, ...)                                                                  \
+    do {                                                                                           \
+        if (logger_get_level((logger)) <= LOG_LEVEL_TRACE)                                         \
+            logger_writevprintf(                                                                   \
+                (logger), LOG_LEVEL_TRACE, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__);  \
     } while (0)
 /**
  * @def LOGGER_DEBUG(logger, ...)
@@ -1461,11 +1467,11 @@ CLOGX_API log_config_t *logger_config_get(const logger_t *logger);
  * @param[in] logger Target logger instance.
  * @param[in] ... Format arguments as per LOG_DEBUG.
  */
-#define LOGGER_DEBUG(logger, ...)                                                                    \
-    do {                                                                                             \
-        if (logger_get_level((logger)) <= LOG_LEVEL_DEBUG)                                           \
-            logger_writevprintf(                                                                     \
-                (logger), LOG_LEVEL_DEBUG, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__);    \
+#define LOGGER_DEBUG(logger, ...)                                                                  \
+    do {                                                                                           \
+        if (logger_get_level((logger)) <= LOG_LEVEL_DEBUG)                                         \
+            logger_writevprintf(                                                                   \
+                (logger), LOG_LEVEL_DEBUG, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__);  \
     } while (0)
 /**
  * @def LOGGER_INFO(logger, ...)
@@ -1477,11 +1483,11 @@ CLOGX_API log_config_t *logger_config_get(const logger_t *logger);
  * @param[in] logger Target logger instance (must be non-NULL and initialized).
  * @param[in] ... Format arguments as per LOG_INFO.
  */
-#define LOGGER_INFO(logger, ...)                                                                     \
-    do {                                                                                             \
-        if (logger_get_level((logger)) <= LOG_LEVEL_INFO)                                            \
-            logger_writevprintf(                                                                     \
-                (logger), LOG_LEVEL_INFO, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__);     \
+#define LOGGER_INFO(logger, ...)                                                                   \
+    do {                                                                                           \
+        if (logger_get_level((logger)) <= LOG_LEVEL_INFO)                                          \
+            logger_writevprintf(                                                                   \
+                (logger), LOG_LEVEL_INFO, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__);   \
     } while (0)
 /**
  * @def LOGGER_WARN(logger, ...)
@@ -1493,11 +1499,11 @@ CLOGX_API log_config_t *logger_config_get(const logger_t *logger);
  * @param[in] logger Target logger instance.
  * @param[in] ... Format arguments as per LOG_WARN.
  */
-#define LOGGER_WARN(logger, ...)                                                                     \
-    do {                                                                                             \
-        if (logger_get_level((logger)) <= LOG_LEVEL_WARN)                                            \
-            logger_writevprintf(                                                                     \
-                (logger), LOG_LEVEL_WARN, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__);     \
+#define LOGGER_WARN(logger, ...)                                                                   \
+    do {                                                                                           \
+        if (logger_get_level((logger)) <= LOG_LEVEL_WARN)                                          \
+            logger_writevprintf(                                                                   \
+                (logger), LOG_LEVEL_WARN, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__);   \
     } while (0)
 /**
  * @def LOGGER_ERROR(logger, ...)
@@ -1509,11 +1515,11 @@ CLOGX_API log_config_t *logger_config_get(const logger_t *logger);
  * @param[in] logger Target logger instance.
  * @param[in] ... Format arguments as per LOG_ERROR.
  */
-#define LOGGER_ERROR(logger, ...)                                                                    \
-    do {                                                                                             \
-        if (logger_get_level((logger)) <= LOG_LEVEL_ERROR)                                           \
-            logger_writevprintf(                                                                     \
-                (logger), LOG_LEVEL_ERROR, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__);    \
+#define LOGGER_ERROR(logger, ...)                                                                  \
+    do {                                                                                           \
+        if (logger_get_level((logger)) <= LOG_LEVEL_ERROR)                                         \
+            logger_writevprintf(                                                                   \
+                (logger), LOG_LEVEL_ERROR, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__);  \
     } while (0)
 /**
  * @def LOGGER_FATAL(logger, ...)
@@ -1525,11 +1531,11 @@ CLOGX_API log_config_t *logger_config_get(const logger_t *logger);
  * @param[in] logger Target logger instance.
  * @param[in] ... Format arguments as per LOG_FATAL.
  */
-#define LOGGER_FATAL(logger, ...)                                                                    \
-    do {                                                                                             \
-        if (logger_get_level((logger)) <= LOG_LEVEL_FATAL)                                           \
-            logger_writevprintf(                                                                     \
-                (logger), LOG_LEVEL_FATAL, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__);    \
+#define LOGGER_FATAL(logger, ...)                                                                  \
+    do {                                                                                           \
+        if (logger_get_level((logger)) <= LOG_LEVEL_FATAL)                                         \
+            logger_writevprintf(                                                                   \
+                (logger), LOG_LEVEL_FATAL, LOG_FILENAME_ONLY(), __LINE__, __func__, __VA_ARGS__);  \
     } while (0)
 
 /**

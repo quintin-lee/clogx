@@ -150,11 +150,11 @@ static void redact_message_if_needed(char *buf, size_t buf_size);
 
 static char *redact_apply_one_buf(
     const char *src, const char *pat, const char *msk, char *tmp, size_t tmp_size, int *p_on_stack);
-static const char *
+static const char              *
 redact_apply_all_locked(const char *src, char *tmp_a, char *tmp_b, char **p_owned);
 static char *redact_apply_all_heap_locked(const char *src);
 static void  redact_kv_record_if_needed(
-    log_record_t *record, char **p_owned_msg, char *owned_str[], char *tmp_a, char *tmp_b);
+     log_record_t *record, char **p_owned_msg, char *owned_str[], char *tmp_a, char *tmp_b);
 /* Forward declarations for symbols defined in later partitions but used above:
  * span_current_ids (P5 trace), logger_set_module_internal (P7 module),
  * g_atfork_once / register_atfork (P8 platform). */
@@ -1425,9 +1425,9 @@ static void redact_kv_record_if_needed(
                         free(msg_owned);
                         msg_owned = NULL;
                     }
-                    msg_owned  = heap_copy;
-                    msg_final  = heap_copy;
-                    owned_msg  = heap_copy;
+                    msg_owned = heap_copy;
+                    msg_final = heap_copy;
+                    owned_msg = heap_copy;
                 } else {
                     /* Allocation failure: fall back to the stack buffer, but
                      * the caller will only use record->message synchronously
@@ -1548,7 +1548,7 @@ redact_apply_all_locked(const char *src, char *tmp_a, char *tmp_b, char **p_owne
     const char *cur     = src;
     char       *owned   = NULL;
     char       *tmps[2] = {tmp_a, tmp_b};
-    int         alt     = 0;
+    unsigned    alt     = 0u;
     size_t      r;
 
     for (r = 0; r < g_redact_count; r++) {
